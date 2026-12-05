@@ -70,6 +70,72 @@ const caseStudyBlocks = {
     ];
   },
 
+  "grave-misunderstanding": (project) => {
+    const [, gameplay, graveyardBoard, modeling, bedroomBoard, bedroomFinal, churchBoard, churchWindow, ui, certificates, paperCutscene] = project.images;
+    const C = caseItem.copy;
+    const I = caseItem.image;
+    const S = caseItem.split;
+    const F = caseItem.full;
+    const uiIcons = [
+      ["title", "A Grave Misunderstanding white title logo"],
+      ["stamp", "Certified by the Department of Death red seal"],
+      ["gravestone", "Three hand-painted gothic gravestones"],
+      ["arrow", "Gothic pointer ornament"],
+      ["bar", "Ornate rectangular UI bar"],
+      ["cross", "Cross UI icon"],
+      ["hat", "Top hat UI icon"],
+      ["wasd", "WASD movement keys UI icon"],
+      ["key-f", "F key form-switch UI icon"],
+      ["btn-a", "Controller A button UI icon"],
+      ["btn-b", "Controller B button UI icon"],
+      ["btn-square", "Controller Square button UI icon"],
+      ["btn-triangle", "Controller Triangle button UI icon"],
+      ["lock", "Lock keyhole UI icon"],
+      ["question", "Question mark UI icon"],
+      ["exclaim", "Exclamation mark UI icon"],
+      ["rotate", "Form rotation UI icon"],
+      ["sleep", "Sleep Zzz UI icon"],
+      ["sound", "Sound alert UI icon"],
+      ["spiral", "Dizzy spiral UI icon"],
+      ["flourish", "Ornamental divider flourish"],
+      ["ring", "Red selection ring UI icon"]
+    ].map(([slug, alt]) => I(`assets/works/grave-ui-${slug}.webp`, alt, "contain"));
+    return [
+      S(
+        I(gameplay, "A Grave Misunderstanding in-game graveyard scene with Jane Doe and spectral companion"),
+        C("DADIU / Graduation Game / 2026", "Visual & UI Design", `<p class="case-layout__meta">Wiggletree Studio · 15-person DADIU team · Unity</p><p>A 3D puzzle-stealth game where Jane Doe sneaks through a haunted graveyard to rescue her husband John Doe after a clerical mix-up at the Department of Death.</p><p>I contributed partial 3D modeling, environment design, visual design, UI, and illustration.</p><p><a class="document-link" href="https://wiggletreestudio.itch.io/a-grave-misunderstanding" target="_blank" rel="noopener noreferrer">Play on itch.io &#8599;</a></p>`)
+      ),
+      S(
+        C("01 / Environment", "EXR Sky Texture", `<p>Following our director's brief, I painted an EXR sky texture featuring a large full moon hanging over a Halloween-flavoured gothic sky—anchoring the violet mist, twisted silhouettes and ambient glow so the graveyard stayed readable in-engine.</p>`),
+        I(graveyardBoard, "EXR sky texture concepts, mood references and in-engine comparison")
+      ),
+      S(
+        C("02 / Cinematic", "Bedroom", `<p>Created for the game's cinematic sequence, this interior bedroom progressed from rough colour-key studies to a layered canopy bed composition balancing unlit ambient values against warm candlelit pools.</p>`),
+        I(bedroomBoard, "Bedroom reference board, colour key and unlit versus candlelit studies for the cinematic")
+      ),
+      F(I(bedroomFinal, "Final candlelit bedroom painting for the cinematic")),
+      S(
+        I(churchBoard, "Gothic stained-glass window references, sketch and couple silhouette for the cinematic"),
+        C("03 / Cinematic", "Stained-Glass Sanctuary", `<p>Also created for the game's cinematic, the church sanctuary centres on a tall stained-glass window acting as both light source and narrative frame, silhouetting the couple against vivid cyan, magenta and gold glasswork.</p>`)
+      ),
+      F(I(churchWindow, "Final church stained-glass window artwork for the cinematic")),
+      S(
+        C("04 / Interface", "UI, Controls & Icons", `<p>I designed the diegetic interface kit: hand-drawn keyboard and controller diagrams for movement, interaction and form switching, paired with gothic filigree borders, painted gravestones, status prompts and the red Department of Death seal. Click any icon in the strip below to inspect it.</p>`),
+        I(ui, "Complete UI sprite sheet including controls, filigree frames, gravestones and seal", "contain")
+      ),
+      { layout: "carousel", variant: "ui-strip", label: "A Grave Misunderstanding UI icons", items: uiIcons },
+      S(
+        I(modeling, "Blender 3D models of the cemetery streetlamps alongside church and chapel blockouts"),
+        C("05 / 3D Assets", "Cemetery Streetlamps & Blockouts", `<p>3D modeling was a smaller part of my role on the project. Alongside early church and chapel blockouts from architectural references, it was mainly the cemetery streetlamps that made it into the final game.</p>`)
+      ),
+      S(
+        I(certificates, "Marriage Certificate and Death Certificate typography, parchment and wood textures"),
+        C("06 / Documents", "Certificates of Life & Death", `<p>To carry the game's dry humour into the interface, I iterated aged parchment, dark wood backing and blackletter typography for the Marriage and Death Certificates—complete with handwritten witness signatures.</p>`)
+      ),
+      F(I(paperCutscene, "In-game paper cutscene spread of Death Certificates and Marriage Certificates on dark wood"))
+    ];
+  },
+
   fyrmester: (project) => {
     const [cover, poster, concepts, ui, modeling, ocean, gameplayA, gameplayB] = project.images;
     const C = caseItem.copy;

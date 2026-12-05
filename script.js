@@ -78,6 +78,39 @@ const portraitCommissionRates = [
 
 const projects = [
   {
+    id: "grave-misunderstanding",
+    title: "A Grave Misunderstanding",
+    tileTitle: "A Grave Misunderstanding",
+    category: "concept",
+    year: "2026",
+    type: "DADIU Graduation Game / Visual & UI",
+    keyword: "Graduation Game",
+    thumb: "assets/works/grave-cover.webp",
+    frontImage: "assets/works/grave-cover.webp",
+    frontIntro: "DADIU graduation game with Wiggletree Studio. Environment & visual design, UI, illustration and partial 3D modeling.",
+    cardRole: "Partial 3D modeling, environment & visual design, UI and illustration.",
+    images: [
+      "assets/works/grave-cover.webp",
+      "assets/works/grave-gameplay.webp",
+      "assets/works/grave-graveyard-board.webp",
+      "assets/works/grave-modeling.webp",
+      "assets/works/grave-bedroom-board.webp",
+      "assets/works/grave-bedroom-final.webp",
+      "assets/works/grave-church-board.webp",
+      "assets/works/grave-church-window.webp",
+      "assets/works/grave-ui.webp",
+      "assets/works/grave-certificates.webp",
+      "assets/works/grave-paper-cutscene.webp"
+    ],
+    homeIntro: "A 3D gothic puzzle-stealth graduation game built in Unity with Wiggletree Studio at DADIU.",
+    intro: "A 3D gothic puzzle-stealth graduation game built in Unity with Wiggletree Studio at DADIU.",
+    sections: [
+      { title: "World", text: "After a clerical mix-up at the Department of Death separates Jane Doe from her husband John Doe, players sneak through a haunted graveyard and solve puzzles to win him back." },
+      { title: "My Contribution", text: "Partial 3D modeling, environment design, visual design, UI, and illustration." },
+      { title: "Playable Link", text: "https://wiggletreestudio.itch.io/a-grave-misunderstanding" }
+    ]
+  },
+  {
     id: "underwater",
     title: "Underwater",
     category: "concept",
@@ -404,7 +437,28 @@ const skills = [
   { title: "Storyboard", level: 6, text: "Visual storytelling with environment, character, camera, and readable scene structure." }
 ];
 
+const uvProjectNotes = {
+  "grave-misunderstanding": "PLATE 01 · EXR gothic moon sky, cinematic bedroom & church scenes, and diegetic UI kit for Wiggletree Studio.",
+  "underwater": "PLATE 02 · Single Layer Water + POM Versicolor shaders · Svalbard 78°13'N reference.",
+  "this-land": "PLATE 03 · Low-Poly Unlit palette & minimal-HUD navigation · KADK.",
+  "run-auroch": "PLATE 04 · Reconstructed from 8,000-year-old Bos primigenius osteology · Nationalmuseet.",
+  "tea-horizon": "PLATE 05 · Bai, Tibetan, Dai & Yi architectural motifs · tile-grid pixel pipeline.",
+  "fyrmester": "PLATE 06 · Fresnel lens concentric UI + Blender Voronoi ocean normal maps.",
+  "croquis": "PLATE 07 · Charcoal, ink & live-model gesture studies · Royal Danish Academy.",
+  "embrace": "PLATE 08 · Adolescent mental-health companion product system & journey map.",
+  "bof": "PLATE 09 · 2022–2026 rhythm-game covers · includes day & night scene states for BOF:22.",
+  "illustration": "PLATE 10 · Swiss Alps Jungfrau poster & portrait commissions · Copenhagen.",
+  "dont-candy": "PLATE 11 · GGJ 2026 'Mask' theme · rapid 3D/2D visual direction.",
+  "kanako-yock": "PLATE 12 · Blender character rig + Live Link Face ARKit expression tests.",
+  "skyward": "PLATE 13 · Stylized floating-form study & HUD prototypes · KADK.",
+  "light-chaser": "PLATE 14 · Unity light-and-shadow mechanic prototype.",
+  "mosquito-odyssey": "PLATE 15 · Platformermaker level design & pixel backgrounds.",
+  "cityplan-masters": "PLATE 16 · Traffic-routing mechanics & low-poly urban models.",
+  "warplan": "PLATE 17 · Emergent grid strategy prototype & graphic system."
+};
+
 const awards = [
+  ["2026.12", "DADIU Graduation Game: A Grave Misunderstanding (Wiggletree Studio)."],
   ["2026.6", "Host & Game on display: Games At The Academy (Underwater & Run, Little Auroch)."],
   ["2026.2", "Global Game Jam 2026, modeling and art direction for Don't Candy Crush."],
   ["2025.9-2025.11", "BOF21 cover-page designer for Team Deadline Impact."],
@@ -419,7 +473,7 @@ const hiddenProjectIds = new Set(["mosquito-odyssey", "cityplan-masters", "warpl
 const worksGroups = [
   {
     label: "Concept & Visual",
-    ids: ["underwater", "this-land", "run-auroch", "tea-horizon", "fyrmester"]
+    ids: ["grave-misunderstanding", "underwater", "this-land", "run-auroch", "tea-horizon", "fyrmester"]
   },
   {
     label: "Game Design",
@@ -436,7 +490,7 @@ function byId(id) {
 }
 
 function imageTag(src, alt, className = "", dimensions = null) {
-  return `<img class="${className}" src="${src}" alt="${alt}" loading="lazy"${dimensions ? ` width="${dimensions.width}" height="${dimensions.height}"` : ""}>`;
+  return `<img class="${className}" src="${src}" alt="${alt}" loading="lazy" decoding="async"${dimensions ? ` width="${dimensions.width}" height="${dimensions.height}"` : ""}>`;
 }
 
 function escapeMarkup(value) {
@@ -496,23 +550,24 @@ function renderCaseContent(content) {
   return figure;
 }
 
-function renderCaseBlock(block) {
+function renderCaseBlock(block, index = null) {
   const variant = block.variant ? ` case-layout--${escapeMarkup(block.variant)}` : "";
+  const proof = typeof index === "number" ? ` data-uv-proof="SEC.${String(index + 1).padStart(2, "0")}"` : "";
   if (block.layout === "year-pair") {
-    return `<section class="case-layout case-layout--year-pair">${block.groups.map((group) => `<section class="case-year-group" id="year-${group.year}" aria-label="${group.year} artworks"><header class="case-layout--archive-heading">${renderCaseContent(group.heading)}</header><div class="case-layout--gallery case-year-group__works">${group.items.map(renderCaseContent).join("")}</div></section>`).join("")}</section>`;
+    return `<section class="case-layout case-layout--year-pair"${proof}>${block.groups.map((group) => `<section class="case-year-group" id="year-${group.year}" aria-label="${group.year} artworks"><header class="case-layout--archive-heading">${renderCaseContent(group.heading)}</header><div class="case-layout--gallery case-year-group__works">${group.items.map(renderCaseContent).join("")}</div></section>`).join("")}</section>`;
   }
   if (block.layout === "carousel") {
     const original = block.items.map(renderCaseContent).join("");
     const duplicate = block.items.map((item) => renderCaseContent({ ...item, duplicate: true })).join("");
-    return `<section class="case-layout case-layout--carousel case-portrait-carousel${variant}" aria-label="${escapeMarkup(block.label)}" tabindex="0" style="--carousel-duration:${Math.max(25, block.items.length * 3.5)}s"><div class="case-portrait-track"><div class="case-portrait-sequence" data-portrait-sequence="original">${original}</div><div class="case-portrait-sequence" aria-hidden="true">${duplicate}</div></div></section>`;
+    return `<section class="case-layout case-layout--carousel case-portrait-carousel${variant}"${proof} aria-label="${escapeMarkup(block.label)}" tabindex="0" style="--carousel-duration:${Math.max(25, block.items.length * 3.5)}s"><div class="case-portrait-track"><div class="case-portrait-sequence" data-portrait-sequence="original">${original}</div><div class="case-portrait-sequence" aria-hidden="true">${duplicate}</div></div></section>`;
   }
   if (block.layout === "gallery") {
-    return `<section class="case-layout case-layout--gallery${variant}" aria-label="${escapeMarkup(block.label || `${block.year} artworks`)}">${block.items.map(renderCaseContent).join("")}</section>`;
+    return `<section class="case-layout case-layout--gallery${variant}"${proof} aria-label="${escapeMarkup(block.label || `${block.year} artworks`)}">${block.items.map(renderCaseContent).join("")}</section>`;
   }
   if (block.layout === "split") {
-    return `<section class="case-layout case-layout--split${variant}">${renderCaseContent(block.left)}${renderCaseContent(block.right)}</section>`;
+    return `<section class="case-layout case-layout--split${variant}"${proof}>${renderCaseContent(block.left)}${renderCaseContent(block.right)}</section>`;
   }
-  return `<section class="case-layout case-layout--full${variant}">${renderCaseContent(block.content)}</section>`;
+  return `<section class="case-layout case-layout--full${variant}"${proof}>${renderCaseContent(block.content)}</section>`;
 }
 
 function setupCaseCarousels(root) {
@@ -547,7 +602,7 @@ function renderSketchbook() {
   if (!container || container.childElementCount || window.matchMedia(mobileReaderQuery).matches) return;
 
   const croquisOrder = [2, 4, 7, 9, 1, 3, 5, 6, 8, 10, 11, 12, 13, 14, 15, 16];
-  const designs = ["underwater-env-concept-1.jpg", "fyrmester-concepts.jpg", "land-design-process.jpg", "auroch-baby.jpg", "underwater-concept-design.jpg", "fyrmester-ui.jpg", "tea-6.jpg", "underwater-concept-flower.jpg"];
+  const designs = ["grave-graveyard-board.webp", "underwater-env-concept-1.jpg", "fyrmester-concepts.jpg", "grave-bedroom-board.webp", "land-design-process.jpg", "auroch-baby.jpg", "grave-church-board.webp", "underwater-concept-design.jpg", "fyrmester-ui.jpg", "tea-6.jpg", "underwater-concept-flower.jpg"];
   const sketches = croquisOrder.flatMap((number, index) => [
     { src: `assets/works/croquis-${number}.jpg`, alt: `Croquis figure study ${number}`, kind: "sketch" },
     { src: `assets/works/${designs[index % designs.length]}`, alt: "Visual design and concept study", kind: "design" }
@@ -564,6 +619,7 @@ function renderSketchbook() {
       image.alt = copy ? "" : sketch.alt;
       image.dataset.studyKind = sketch.kind;
       image.loading = index < 5 && !copy ? "eager" : "lazy";
+      image.decoding = "async";
       sequence.append(image);
     }
     track.append(sequence);
@@ -617,7 +673,8 @@ function renderHome() {
   }
 }
 
-function setupHeadlineSlides() {
+function setupHeadlineSlides(root = document) {
+  if (!root) return;
   const selector = [
     "h1", "h2", "h3", "h4", ".front-rail__name", ".front-rail__kicker",
     ".front-directory__title", ".front-project__title > span", ".work-tile__label",
@@ -625,7 +682,7 @@ function setupHeadlineSlides() {
     ".front-rail__edition-links a", ".front-rail__contact a", ".front-mobile-contact a",
     ".document-link", ".front-mobile-menu__title"
   ].join(",");
-  document.querySelectorAll(selector).forEach((target) => {
+  root.querySelectorAll(selector).forEach((target) => {
     if (target.querySelector(":scope > .headline-slide-window") || !target.textContent.trim()) return;
     const viewport = document.createElement("span");
     const base = document.createElement("span");
@@ -904,10 +961,10 @@ function setupMobileReader({ main, cover, directory, directoryToggle, list, sket
       if (!media.matches) return;
       if (!compact) revealSelected();
       const revision = ++selectionRevision;
-      const positionCover = () => requestAnimationFrame(() => {
+      const smooth = animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const applyPosition = () => {
         if (!media.matches || revision !== selectionRevision) return;
         if (scrollToCover) {
-          const smooth = animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           const destination = window.scrollY + cover.getBoundingClientRect().top - toolbarHeight;
           let fallback;
           finishScroll = () => {
@@ -929,9 +986,10 @@ function setupMobileReader({ main, cover, directory, directoryToggle, list, sket
           cover.focus({ preventScroll: true });
         } else window.scrollTo({ top: 0, behavior: "instant" });
         refresh();
-      });
-      if (document.fonts) document.fonts.ready.then(positionCover);
-      else positionCover();
+      };
+      if (!smooth && (!document.fonts || document.fonts.status === "loaded")) applyPosition();
+      else if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(applyPosition));
+      else requestAnimationFrame(applyPosition);
     }
   };
 }
@@ -953,11 +1011,11 @@ function renderWorks() {
   const coverTitle = cover?.querySelector(".front-main__overview h1");
   const coverIntro = cover?.querySelector(".front-main__overview-grid p");
   const homeExcludedIds = new Set(worksGroups.find((group) => group.label === "Game Design")?.ids || []);
-  const gameProjectIds = ["dont-candy", "light-chaser", "kanako-yock", "skyward", "mosquito-odyssey", "cityplan-masters", "warplan"];
-  const defaultHomeId = gameEdition ? gameProjectIds[0] : "underwater";
+  const gameProjectIds = ["grave-misunderstanding", "dont-candy", "light-chaser", "kanako-yock", "skyward", "mosquito-odyssey", "cityplan-masters", "warplan"];
+  const defaultHomeId = gameEdition ? gameProjectIds[0] : "grave-misunderstanding";
   const initialSidebarIds = homeReader ? (gameEdition
     ? gameProjectIds.slice(1)
-    : ["this-land", "run-auroch", "tea-horizon", "fyrmester", "croquis", ...availableProjects().map((project) => project.id).filter((id) => !["underwater", "this-land", "run-auroch", "tea-horizon", "fyrmester", "croquis", "bof", "illustration"].includes(id)), "bof", "illustration"]) : [];
+    : ["underwater", "this-land", "run-auroch", "tea-horizon", "fyrmester", "croquis", ...availableProjects().map((project) => project.id).filter((id) => !["grave-misunderstanding", "underwater", "this-land", "run-auroch", "tea-horizon", "fyrmester", "croquis", "bof", "illustration"].includes(id)), "bof", "illustration"]) : [];
   const orderedHomeIds = [defaultHomeId, ...initialSidebarIds];
   let activeHomeId = defaultHomeId;
   const selectedDirectoryObserver = homeReader ? new ResizeObserver(([entry]) => {
@@ -1018,6 +1076,17 @@ function renderWorks() {
     coverImage.alt = `${project.title} project cover`;
     coverTitle.textContent = project.title;
     coverIntro.textContent = project.frontIntro || project.homeIntro || project.intro;
+    const plateIndex = String(Math.max(1, orderedHomeIds.indexOf(project.id) + 1)).padStart(2, "0");
+    cover.dataset.uvPlate = `FOLIO ${plateIndex} · ${project.year} · ${project.id.toUpperCase()}`;
+    let uvStamp = cover.querySelector(".uv-cover-stamp");
+    if (!uvStamp) {
+      uvStamp = document.createElement("p");
+      uvStamp.className = "uv-cover-stamp";
+      uvStamp.setAttribute("data-uv-reveal", "");
+      uvStamp.setAttribute("aria-hidden", "true");
+      cover.querySelector(".front-main__overview")?.append(uvStamp);
+    }
+    uvStamp.textContent = uvProjectNotes[project.id] || `PLATE ${plateIndex} · ${project.title}`;
     cover.hidden = false;
   }
 
@@ -1025,7 +1094,7 @@ function renderWorks() {
     const projectMap = new Map(projects.map((project) => [project.id, project]));
     if (homeReader) {
       const focusedId = list.contains(document.activeElement) ? document.activeElement.closest("[data-id]")?.dataset.id : null;
-      list.innerHTML = orderedHomeIds.map((id) => projectMap.get(id)).filter(Boolean).map((project) => `<button class="front-project front-directory__project ${project.id === activeId ? "is-active" : ""}" type="button" data-id="${project.id}" aria-label="Open ${project.title}"${project.id === activeId ? ' aria-current="true"' : ""}>
+      list.innerHTML = orderedHomeIds.map((id) => projectMap.get(id)).filter(Boolean).map((project, index) => `<button class="front-project front-directory__project ${project.id === activeId ? "is-active" : ""}" type="button" data-id="${project.id}" data-uv-plate="F.${String(index + 1).padStart(2, "0")}" aria-label="Open ${project.title}"${project.id === activeId ? ' aria-current="true"' : ""}>
             ${project.id === activeId ? "" : `<figure class="front-project__image">${imageTag(project.thumb, project.title)}</figure>`}
             <span class="front-project__body">
               <span class="front-project__title"><strong class="front-directory__title">${project.title}</strong></span>
@@ -1180,12 +1249,16 @@ function renderWorks() {
         }
         hero?.remove();
       }
+      const note = uvProjectNotes[project.id];
+      if (note) detail.querySelector(".land-article")?.insertAdjacentHTML("beforeend", `<aside class="uv-colophon" data-uv-reveal aria-label="Print proof note"><span>${escapeMarkup(note)}</span><span>55°40'N 12°34'E · YILIN AN PRESS</span></aside>`);
       return;
     }
     detail.className = `work-detail work-detail--case work-detail--${project.id}`;
     const coverImage = project.frontImage || project.thumb || project.images[0];
     const cover = homeReader ? "" : `<header class="case-cover"><figure>${imageTag(coverImage, `${project.title} cover`)}</figure><div class="case-cover__heading"><h2>${project.title}</h2><p>${project.frontIntro || project.intro}</p></div></header>`;
-    detail.innerHTML = `${cover}<article class="case-study">${getCaseBlocks(project).map(renderCaseBlock).join("")}</article>`;
+    const uvNote = uvProjectNotes[project.id] || `PLATE · ${project.title}`;
+    const colophon = `<aside class="uv-colophon" data-uv-reveal aria-label="Print proof note"><span>${escapeMarkup(uvNote)}</span><span>55°40'N 12°34'E · YILIN AN PRESS</span></aside>`;
+    detail.innerHTML = `${cover}<article class="case-study">${getCaseBlocks(project).map((block, index) => renderCaseBlock(block, index)).join("")}${colophon}</article>`;
     setupCaseCarousels(detail);
   }
 
@@ -1196,7 +1269,7 @@ function renderWorks() {
       if (updateHash && location.hash !== `#${project.id}`) history.pushState({ projectId: project.id }, "", `#${project.id}`);
       mobileReader.prepareSelection(animate);
       mobileReader.selected(project, scrollToCover, animate);
-      setupHeadlineSlides();
+      setupHeadlineSlides(cover);
       return;
     }
     transitionHome(() => {
@@ -1217,8 +1290,9 @@ function renderWorks() {
         if (!mobileReader.isMobile()) window.scrollTo({ top: 0, behavior: "instant" });
         mobileReader.selected(project, scrollToCover, animate);
       }
-      setupHeadlineSlides();
-      requestAnimationFrame(updateParallaxStrips);
+      setupHeadlineSlides(list);
+      setupHeadlineSlides(detail);
+      if (homeReader) setupHeadlineSlides(cover);
     }, animate, clickedCard);
   }
 
@@ -1421,7 +1495,7 @@ function setupImageViewer() {
       if (!item.matches(imageSelector) || viewer.contains(item)) return;
       item.dataset.imagePreview = "";
       item.title = "View full image";
-      if (!item.closest("a, button, [role='button'], [aria-hidden='true']")) {
+      if (!item.parentElement?.closest("a, button, [role='button'], [aria-hidden='true']")) {
         item.tabIndex = 0;
         item.setAttribute("role", "button");
         item.setAttribute("aria-label", `View full image: ${item.alt || "Project image"}`);
@@ -1503,9 +1577,52 @@ renderSketchbook();
 renderWorks();
 setupHeadlineSlides();
 setupHeader();
-setupParallaxStrips();
 setupArtworkVideos();
 setupImageViewer();
+setupHiddenPrint();
+
+function setupHiddenPrint() {
+  const root = document.documentElement;
+  const storageKey = "yilin-print-mode";
+  const readPref = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+  const writePref = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
+  let mode = readPref(storageKey) === "uv" ? "uv" : "day";
+
+  const toggle = document.createElement("button");
+  toggle.className = "uv-corner-switch";
+  toggle.type = "button";
+  toggle.setAttribute("data-uv-toggle", "");
+  toggle.setAttribute("aria-label", "Switch between Daylight and Night UV edition");
+  toggle.title = "Toggle Daylight / Night UV Mode (U)";
+  toggle.innerHTML = `<span class="uv-corner-switch__icon" aria-hidden="true"><svg class="uv-icon-day" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><svg class="uv-icon-night" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z"/><path d="M16 4v4M14 6h4"/></svg></span><span class="uv-corner-switch__label">Day</span>`;
+  document.body.append(toggle);
+
+  function syncState() {
+    const isUv = mode === "uv";
+    root.dataset.printMode = mode;
+    toggle.setAttribute("aria-pressed", String(isUv));
+    toggle.querySelector(".uv-corner-switch__label").textContent = isUv ? "Night" : "Day";
+  }
+
+  toggle.addEventListener("click", () => {
+    mode = mode === "uv" ? "day" : "uv";
+    writePref(storageKey, mode);
+    syncState();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target.closest("input, textarea, select, [contenteditable]")) return;
+    if (document.querySelector(".image-viewer[open]")) return;
+    if (event.key.toLowerCase() === "u") {
+      mode = mode === "uv" ? "day" : "uv";
+      writePref(storageKey, mode);
+      syncState();
+    }
+  });
+
+  syncState();
+}
 
 function setupParallaxStrips() {
   updateParallaxStrips();
