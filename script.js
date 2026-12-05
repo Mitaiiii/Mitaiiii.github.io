@@ -676,13 +676,13 @@ function renderHome() {
 function setupHeadlineSlides(root = document) {
   if (!root) return;
   const selector = [
-    "h1", "h2", "h3", "h4", ".front-rail__name", ".front-rail__kicker",
     ".front-directory__title", ".front-project__title > span", ".work-tile__label",
-    ".case-layout__keyword", ".front-main__keyword", ".eyebrow", ".front-studies__cta",
+    ".front-studies__cta",
     ".front-rail__edition-links a", ".front-rail__contact a", ".front-mobile-contact a",
-    ".document-link", ".front-mobile-menu__title"
+    ".document-link"
   ].join(",");
   root.querySelectorAll(selector).forEach((target) => {
+    if (!target.closest("a, button, summary")) return;
     if (target.querySelector(":scope > .headline-slide-window") || !target.textContent.trim()) return;
     const viewport = document.createElement("span");
     const base = document.createElement("span");
@@ -1024,37 +1024,82 @@ function renderWorks() {
   let isSwitching = false;
   const mobileReader = homeReader ? setupMobileReader({ main, cover, directory, directoryToggle, list, sketch, sketchToggle }) : null;
 
-  function transitionHome(apply, animate, clickedCard) {
+  let activeRevealAnimations = [];
+
+  function transitionHome(apply, animate) {
+    apply();
     if (!homeReader || !animate || window.innerWidth <= 760 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      apply();
       return;
     }
-    if (isSwitching) return;
-    const cardImage = clickedCard?.querySelector("img");
-    const activeImage = coverImage;
-    if (!document.startViewTransition || !cardImage || !activeImage || main.scrollTop > 60) {
-      apply();
-      return;
+    for (const anim of activeRevealAnimations) {
+      try { anim.cancel(); } catch {}
     }
-    isSwitching = true;
-    const previousId = activeHomeId;
-    cardImage.style.viewTransitionName = "home-incoming";
-    activeImage.style.viewTransitionName = "home-outgoing";
-    let nextImage;
-    let returnedImage;
-    const transition = document.startViewTransition(() => {
-      apply();
-      nextImage = coverImage;
-      returnedImage = list.querySelector(`[data-id="${previousId}"] img`);
-      if (nextImage) nextImage.style.viewTransitionName = "home-incoming";
-      if (returnedImage) returnedImage.style.viewTransitionName = "home-outgoing";
-    });
-    transition.finished.finally(() => {
-      for (const image of [cardImage, activeImage, nextImage, returnedImage]) {
-        if (image) image.style.viewTransitionName = "";
-      }
-      isSwitching = false;
-    });
+    activeRevealAnimations = [];
+
+    const wipe = document.createElement("span");
+    wipe.className = "front-main__wipe-rule";
+    wipe.setAttribute("aria-hidden", "true");
+    main.append(wipe);
+    const wipeAnim = wipe.animate(
+      [
+        { transform: "scaleX(0)", opacity: 1 },
+        { transform: "scaleX(1)", opacity: 1, offset: 0.65 },
+        { transform: "scaleX(1)", opacity: 0 }
+      ],
+      { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+    );
+    wipeAnim.finished.finally(() => wipe.remove());
+    activeRevealAnimations.push(wipeAnim);
+
+    const hero = cover?.querySelector(".front-main__hero");
+    const heroImg = hero?.querySelector("img");
+    const heading = cover?.querySelector(".front-main__overview h1");
+    const lead = cover?.querySelector(".front-main__overview-grid");
+
+    if (hero) {
+      activeRevealAnimations.push(
+        hero.animate(
+          [
+            { clipPath: "inset(100% 0 0 0)" },
+            { clipPath: "inset(0 0 0 0)" }
+          ],
+          { duration: 380, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        )
+      );
+    }
+    if (heroImg) {
+      activeRevealAnimations.push(
+        heroImg.animate(
+          [
+            { transform: "scale(1.035)" },
+            { transform: "scale(1)" }
+          ],
+          { duration: 460, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        )
+      );
+    }
+    if (heading) {
+      activeRevealAnimations.push(
+        heading.animate(
+          [
+            { opacity: 0, transform: "translateY(14px)" },
+            { opacity: 1, transform: "translateY(0)" }
+          ],
+          { duration: 320, delay: 45, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" }
+        )
+      );
+    }
+    if (lead) {
+      activeRevealAnimations.push(
+        lead.animate(
+          [
+            { opacity: 0, transform: "translateY(10px)" },
+            { opacity: 1, transform: "translateY(0)" }
+          ],
+          { duration: 320, delay: 85, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" }
+        )
+      );
+    }
   }
 
   function visibleProjects() {
@@ -1594,20 +1639,24 @@ function setupHiddenPrint() {
   toggle.setAttribute("data-uv-toggle", "");
   toggle.setAttribute("aria-label", "Switch between Daylight and Night UV edition");
   toggle.title = "Toggle Daylight / Night UV Mode (U)";
-  toggle.innerHTML = `<span class="uv-corner-switch__icon" aria-hidden="true"><svg class="uv-icon-day" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg><svg class="uv-icon-night" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z"/><path d="M16 4v4M14 6h4"/></svg></span><span class="uv-corner-switch__label">Day</span>`;
+  toggle.innerHTML = `<span class="uv-corner-switch__icon" aria-hidden="true"><svg class="uv-icon-contrast" viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5Z" fill="currentColor"/></svg></span>`;
   document.body.append(toggle);
 
   function syncState() {
     const isUv = mode === "uv";
     root.dataset.printMode = mode;
     toggle.setAttribute("aria-pressed", String(isUv));
-    toggle.querySelector(".uv-corner-switch__label").textContent = isUv ? "Night" : "Day";
+    toggle.setAttribute("aria-label", isUv ? "Switch to Daylight mode" : "Switch to Night UV mode");
+  }
+
+  function applyMode(nextMode) {
+    mode = nextMode;
+    writePref(storageKey, mode);
+    syncState();
   }
 
   toggle.addEventListener("click", () => {
-    mode = mode === "uv" ? "day" : "uv";
-    writePref(storageKey, mode);
-    syncState();
+    applyMode(mode === "uv" ? "day" : "uv");
   });
 
   document.addEventListener("keydown", (event) => {
@@ -1615,13 +1664,139 @@ function setupHiddenPrint() {
     if (event.target.closest("input, textarea, select, [contenteditable]")) return;
     if (document.querySelector(".image-viewer[open]")) return;
     if (event.key.toLowerCase() === "u") {
-      mode = mode === "uv" ? "day" : "uv";
-      writePref(storageKey, mode);
-      syncState();
+      applyMode(mode === "uv" ? "day" : "uv");
     }
   });
 
   syncState();
+}
+
+function setupPressPreloader() {
+  const overlay = document.querySelector("[data-press-preloader]");
+  if (!overlay) return;
+  const sessionKey = "yilin-press-loaded";
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let alreadyShown = false;
+  try { alreadyShown = sessionStorage.getItem(sessionKey) === "1"; } catch {}
+  if (alreadyShown || reduced) {
+    overlay.remove();
+    return;
+  }
+
+  const counterEl = overlay.querySelector("[data-preloader-count]");
+  const barEl = overlay.querySelector("[data-preloader-bar]");
+  const start = performance.now();
+  const minDuration = 950;
+  const maxDuration = 1900;
+  let ready = false;
+  let finished = false;
+  let rafId = 0;
+
+  const waitHero = () => {
+    const img = document.querySelector(".front-main__hero img");
+    if (!img) return Promise.resolve();
+    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+    if (typeof img.decode === "function") return img.decode().catch(() => {});
+    return new Promise((resolve) => {
+      img.addEventListener("load", resolve, { once: true });
+      img.addEventListener("error", resolve, { once: true });
+    });
+  };
+
+  Promise.race([
+    Promise.all([document.fonts ? document.fonts.ready : Promise.resolve(), waitHero()]),
+    new Promise((resolve) => setTimeout(resolve, maxDuration))
+  ]).finally(() => {
+    ready = true;
+  });
+
+  function tick(now) {
+    if (finished) return;
+    const elapsed = now - start;
+    const timeRatio = Math.min(1, elapsed / minDuration);
+    const target = ready ? 100 : Math.min(88, Math.round(timeRatio * 86));
+    const current = ready ? Math.min(100, Math.round(timeRatio * 100)) : target;
+    if (counterEl) counterEl.textContent = String(current).padStart(2, "0");
+    if (barEl) barEl.style.transform = `scaleX(${current / 100})`;
+    if (ready && elapsed >= minDuration) {
+      finished = true;
+      if (counterEl) counterEl.textContent = "100";
+      if (barEl) barEl.style.transform = "scaleX(1)";
+      try { sessionStorage.setItem(sessionKey, "1"); } catch {}
+      setTimeout(() => {
+        overlay.classList.add("is-lifting");
+        overlay.addEventListener("transitionend", () => overlay.remove(), { once: true });
+        setTimeout(() => overlay.remove(), 650);
+      }, 110);
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  rafId = requestAnimationFrame(tick);
+}
+
+setupPressPreloader();
+setupSidebarToggle();
+
+function setupSidebarToggle() {
+  const grid = document.querySelector(".home-editorial .front-page__grid");
+  const directory = grid?.querySelector(".front-directory");
+  const rail = grid?.querySelector(".front-rail");
+  if (!grid || !directory || !rail || grid.querySelector("[data-reopen-dock]")) return;
+
+  const makeCollapseBtn = (col, label) => {
+    const btn = document.createElement("button");
+    btn.className = `sidebar-collapse-btn sidebar-collapse-btn--${col}`;
+    btn.type = "button";
+    btn.dataset.collapseCol = col;
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+    btn.innerHTML = `<span class="sidebar-tab__arrow" aria-hidden="true"></span>`;
+    return btn;
+  };
+
+  const dirBtn = makeCollapseBtn("directory", "收起项目目录栏");
+  const railBtn = makeCollapseBtn("rail", "收起个人档案栏");
+  directory.prepend(dirBtn);
+  rail.append(railBtn);
+
+  const dock = document.createElement("div");
+  dock.className = "sidebar-reopen-dock";
+  dock.setAttribute("data-reopen-dock", "");
+  dock.innerHTML = `
+    <button class="sidebar-reopen-tab" type="button" data-reopen-col="directory" aria-label="展开项目目录栏" title="展开项目目录栏">INDEX</button>
+    <button class="sidebar-reopen-tab" type="button" data-reopen-col="rail" aria-label="展开个人档案栏" title="展开个人档案栏">INFO</button>
+  `;
+  grid.append(dock);
+
+  function setCol(col, collapsed) {
+    grid.classList.add("is-sidebars-animating");
+    const cls = col === "directory" ? "is-dir-collapsed" : "is-rail-collapsed";
+    grid.classList.toggle(cls, collapsed);
+    window.setTimeout(() => grid.classList.remove("is-sidebars-animating"), 360);
+  }
+
+  const bindEdgeProximity = (panel, btn) => {
+    const threshold = 38;
+    panel.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const dist = e.clientX - panel.getBoundingClientRect().left;
+      panel.classList.toggle("is-edge-hot", dist >= -4 && dist <= threshold);
+    }, { passive: true });
+    panel.addEventListener("pointerleave", () => {
+      panel.classList.remove("is-edge-hot");
+    });
+    btn.addEventListener("pointerenter", () => panel.classList.add("is-edge-hot"));
+  };
+
+  bindEdgeProximity(directory, dirBtn);
+  bindEdgeProximity(rail, railBtn);
+
+  dirBtn.addEventListener("click", (e) => { e.stopPropagation(); directory.classList.remove("is-edge-hot"); setCol("directory", true); });
+  railBtn.addEventListener("click", (e) => { e.stopPropagation(); rail.classList.remove("is-edge-hot"); setCol("rail", true); });
+  dock.querySelector('[data-reopen-col="directory"]').addEventListener("click", () => setCol("directory", false));
+  dock.querySelector('[data-reopen-col="rail"]').addEventListener("click", () => setCol("rail", false));
 }
 
 function setupParallaxStrips() {
