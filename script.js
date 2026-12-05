@@ -775,7 +775,7 @@ function setupMobileReader({ main, cover, directory, directoryToggle, list, sket
   const menu = document.createElement("div");
   menu.className = "front-mobile-menu";
   menu.hidden = true;
-  const nodes = [rail, directory, sketch, main, edition, events, contact, directoryToggle, list, name, location, kicker, role, skills];
+  const nodes = [rail, directory, sketch, main, intro, edition, events, contact, directoryToggle, list, name, location, kicker, role, skills];
   const slots = new Map(nodes.map((node) => {
     const slot = document.createComment("responsive position");
     node.before(slot);
