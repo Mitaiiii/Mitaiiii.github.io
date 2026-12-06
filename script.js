@@ -1021,7 +1021,6 @@ function renderWorks() {
   const selectedDirectoryObserver = homeReader ? new ResizeObserver(([entry]) => {
     directory.style.setProperty("--selected-project-height", `${entry.target.getBoundingClientRect().height}px`);
   }) : null;
-  let isSwitching = false;
   const mobileReader = homeReader ? setupMobileReader({ main, cover, directory, directoryToggle, list, sketch, sketchToggle }) : null;
 
   let activeRevealAnimations = [];
@@ -1797,29 +1796,4 @@ function setupSidebarToggle() {
   railBtn.addEventListener("click", (e) => { e.stopPropagation(); rail.classList.remove("is-edge-hot"); setCol("rail", true); });
   dock.querySelector('[data-reopen-col="directory"]').addEventListener("click", () => setCol("directory", false));
   dock.querySelector('[data-reopen-col="rail"]').addEventListener("click", () => setCol("rail", false));
-}
-
-function setupParallaxStrips() {
-  updateParallaxStrips();
-  window.addEventListener("scroll", updateParallaxStrips, { passive: true });
-  window.addEventListener("hashchange", () => requestAnimationFrame(updateParallaxStrips));
-}
-
-function updateParallaxStrips() {
-  document.querySelectorAll("[data-parallax-strip] img").forEach((img) => {
-    const parent = img.parentElement;
-    const rect = parent.getBoundingClientRect();
-    const speed = Number(parent.dataset.speed || 0.075);
-    const max = Number(parent.dataset.max || 68);
-    const amount = Math.max(-max, Math.min(max, (window.innerHeight / 2 - rect.top) * speed));
-    img.style.transform = `translateY(${amount}px)`;
-  });
-
-  document.querySelectorAll("[data-parallax-row]").forEach((row) => {
-    const rect = row.parentElement.getBoundingClientRect();
-    const speed = Number(row.dataset.speed || 0.08);
-    const max = Number(row.dataset.max || 90);
-    const amount = Math.max(-max, Math.min(max, (window.innerHeight / 2 - rect.top) * speed));
-    row.style.transform = `translateX(${amount}px)`;
-  });
 }
