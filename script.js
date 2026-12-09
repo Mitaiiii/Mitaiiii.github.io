@@ -1051,7 +1051,6 @@ function renderWorks() {
     activeRevealAnimations.push(wipeAnim);
 
     const hero = cover?.querySelector(".front-main__hero");
-    const heroImg = hero?.querySelector("img");
     const heading = cover?.querySelector(".front-main__overview h1");
     const lead = cover?.querySelector(".front-main__overview-grid");
 
@@ -1059,21 +1058,10 @@ function renderWorks() {
       activeRevealAnimations.push(
         hero.animate(
           [
-            { clipPath: "inset(100% 0 0 0)" },
-            { clipPath: "inset(0 0 0 0)" }
+            { opacity: 0.42 },
+            { opacity: 1 }
           ],
-          { duration: 380, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-        )
-      );
-    }
-    if (heroImg) {
-      activeRevealAnimations.push(
-        heroImg.animate(
-          [
-            { transform: "scale(1.035)" },
-            { transform: "scale(1)" }
-          ],
-          { duration: 460, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+          { duration: 220, easing: "ease-out" }
         )
       );
     }
@@ -1081,10 +1069,10 @@ function renderWorks() {
       activeRevealAnimations.push(
         heading.animate(
           [
-            { opacity: 0, transform: "translateY(14px)" },
+            { opacity: 0.28, transform: "translateY(6px)" },
             { opacity: 1, transform: "translateY(0)" }
           ],
-          { duration: 320, delay: 45, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" }
+          { duration: 240, delay: 25, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" }
         )
       );
     }
@@ -1092,10 +1080,10 @@ function renderWorks() {
       activeRevealAnimations.push(
         lead.animate(
           [
-            { opacity: 0, transform: "translateY(10px)" },
+            { opacity: 0.28, transform: "translateY(5px)" },
             { opacity: 1, transform: "translateY(0)" }
           ],
-          { duration: 320, delay: 85, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" }
+          { duration: 240, delay: 50, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" }
         )
       );
     }
@@ -1673,23 +1661,25 @@ function setupHiddenPrint() {
 function setupPressPreloader() {
   const overlay = document.querySelector("[data-press-preloader]");
   if (!overlay) return;
-  const sessionKey = "yilin-press-loaded";
+  const storageKey = "yilin-press-entered";
+  const forceIntro = /[?&]intro=1(?:&|$)/.test(location.search);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let alreadyShown = false;
-  try { alreadyShown = sessionStorage.getItem(sessionKey) === "1"; } catch {}
-  if (alreadyShown || reduced) {
+  let alreadyEntered = false;
+  try { alreadyEntered = localStorage.getItem(storageKey) === "1"; } catch {}
+  if (!forceIntro && (alreadyEntered || location.hash.length > 1 || reduced)) {
     overlay.remove();
     return;
   }
 
   const counterEl = overlay.querySelector("[data-preloader-count]");
+  const statusEl = overlay.querySelector("[data-preloader-status]");
   const barEl = overlay.querySelector("[data-preloader-bar]");
   const start = performance.now();
-  const minDuration = 950;
-  const maxDuration = 1900;
+  const minDuration = 720;
+  const maxDuration = 1600;
   let ready = false;
-  let finished = false;
-  let rafId = 0;
+  let armed = false;
+  let dismissed = false;
 
   const waitHero = () => {
     const img = document.querySelector(".front-main__hero img");
@@ -1709,30 +1699,52 @@ function setupPressPreloader() {
     ready = true;
   });
 
+  function dismissCover() {
+    if (dismissed) return;
+    dismissed = true;
+    window.removeEventListener("keydown", onKeyDown, true);
+    window.removeEventListener("wheel", onWheel, { passive: true });
+    try { localStorage.setItem(storageKey, "1"); } catch {}
+    overlay.classList.add("is-lifting");
+    overlay.addEventListener("transitionend", () => overlay.remove(), { once: true });
+    setTimeout(() => overlay.remove(), 650);
+  }
+
+  function onKeyDown(event) {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (["Shift", "Control", "Alt", "Meta", "CapsLock"].includes(event.key)) return;
+    event.preventDefault();
+    dismissCover();
+  }
+
+  function onWheel(event) {
+    if (Math.abs(event.deltaY) > 12) dismissCover();
+  }
+
+  overlay.addEventListener("pointerdown", () => dismissCover(), { once: true });
+  window.addEventListener("keydown", onKeyDown, true);
+  window.addEventListener("wheel", onWheel, { passive: true });
+
   function tick(now) {
-    if (finished) return;
+    if (dismissed || armed) return;
     const elapsed = now - start;
     const timeRatio = Math.min(1, elapsed / minDuration);
-    const target = ready ? 100 : Math.min(88, Math.round(timeRatio * 86));
-    const current = ready ? Math.min(100, Math.round(timeRatio * 100)) : target;
+    const current = ready
+      ? Math.min(100, Math.round(timeRatio * 100))
+      : Math.min(88, Math.round(timeRatio * 86));
     if (counterEl) counterEl.textContent = String(current).padStart(2, "0");
     if (barEl) barEl.style.transform = `scaleX(${current / 100})`;
     if (ready && elapsed >= minDuration) {
-      finished = true;
-      if (counterEl) counterEl.textContent = "100";
+      armed = true;
       if (barEl) barEl.style.transform = "scaleX(1)";
-      try { sessionStorage.setItem(sessionKey, "1"); } catch {}
-      setTimeout(() => {
-        overlay.classList.add("is-lifting");
-        overlay.addEventListener("transitionend", () => overlay.remove(), { once: true });
-        setTimeout(() => overlay.remove(), 650);
-      }, 110);
+      if (statusEl) statusEl.textContent = "CLICK OR PRESS ANY KEY →";
+      overlay.classList.add("is-ready");
       return;
     }
-    rafId = requestAnimationFrame(tick);
+    requestAnimationFrame(tick);
   }
 
-  rafId = requestAnimationFrame(tick);
+  requestAnimationFrame(tick);
 }
 
 setupPressPreloader();
