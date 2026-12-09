@@ -287,7 +287,8 @@ const projects = [
     sections: [
       { title: "Theme", text: "The GGJ2026 theme was Mask. It reminded me of lion masks in Chinese lion dance culture and acrobatic performances where multiple people are connected by a huge long mask." },
       { title: "Concept", text: "After discussion, we understood mask as a candy template mask, and that led us to the game." },
-      { title: "My Contribution", text: "Game inspiration, 3D art, 2D art, concept design, gameplay framing, and rapid production inside the jam schedule." }
+      { title: "My Contribution", text: "Game inspiration, 3D art, 2D art, concept design, gameplay framing, and rapid production inside the jam schedule." },
+      { title: "Playable Link", text: "https://byter64.itch.io/dont-candy-crush" }
     ]
   },
   {
@@ -1025,15 +1026,55 @@ function renderWorks() {
 
   let activeRevealAnimations = [];
 
-  function transitionHome(apply, animate) {
+  function transitionHome(apply, animate, clickedCard) {
+    const canAnimate = homeReader && animate && window.innerWidth > 760 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const previousId = activeHomeId;
+    const closingThumb = canAnimate ? clickedCard?.querySelector(".front-project__image") : null;
+    const closingHeight = closingThumb ? closingThumb.getBoundingClientRect().height : 0;
+    const closingClone = closingThumb && closingHeight > 0 ? closingThumb.cloneNode(true) : null;
+
     apply();
-    if (!homeReader || !animate || window.innerWidth <= 760 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
+    if (!canAnimate) return;
+
     for (const anim of activeRevealAnimations) {
       try { anim.cancel(); } catch {}
     }
     activeRevealAnimations = [];
+
+    // Simultaneously fold the newly selected card's thumbnail shut and unfold the previous card's thumbnail out
+    const foldEasing = "cubic-bezier(0.22, 1, 0.36, 1)";
+    const nextActiveCard = list?.querySelector(".front-directory__project.is-active");
+    if (closingClone && nextActiveCard && nextActiveCard.dataset.id !== previousId) {
+      closingClone.classList.add("front-project__image--folding");
+      closingClone.setAttribute("aria-hidden", "true");
+      nextActiveCard.prepend(closingClone);
+      const foldAnim = closingClone.animate(
+        [
+          { height: `${closingHeight}px`, opacity: 1 },
+          { height: "0px", opacity: 0 }
+        ],
+        { duration: 420, easing: foldEasing, fill: "forwards" }
+      );
+      foldAnim.finished.catch(() => {}).finally(() => closingClone.remove());
+      activeRevealAnimations.push(foldAnim);
+    }
+
+    const returnedThumb = previousId && previousId !== activeHomeId
+      ? list?.querySelector(`.front-directory__project[data-id="${previousId}"] .front-project__image`)
+      : null;
+    if (returnedThumb) {
+      const targetHeight = returnedThumb.getBoundingClientRect().height;
+      if (targetHeight > 0) {
+        const unfoldAnim = returnedThumb.animate(
+          [
+            { height: "0px", opacity: 0 },
+            { height: `${targetHeight}px`, opacity: 1 }
+          ],
+          { duration: 420, easing: foldEasing }
+        );
+        activeRevealAnimations.push(unfoldAnim);
+      }
+    }
 
     const wipe = document.createElement("span");
     wipe.className = "front-main__wipe-rule";
@@ -1636,10 +1677,15 @@ function setupHiddenPrint() {
     toggle.setAttribute("aria-label", isUv ? "Switch to Daylight mode" : "Switch to Night UV mode");
   }
 
+  let themeTimer = 0;
+
   function applyMode(nextMode) {
     mode = nextMode;
     writePref(storageKey, mode);
+    root.classList.add("is-theme-switching");
+    window.clearTimeout(themeTimer);
     syncState();
+    themeTimer = window.setTimeout(() => root.classList.remove("is-theme-switching"), 650);
   }
 
   toggle.addEventListener("click", () => {
@@ -1659,27 +1705,90 @@ function setupHiddenPrint() {
 }
 
 function setupPressPreloader() {
-  const overlay = document.querySelector("[data-press-preloader]");
-  if (!overlay) return;
+  const initialOverlay = document.querySelector("[data-press-preloader]");
+  if (!initialOverlay) return;
+  const coverMarkup = initialOverlay.innerHTML;
   const storageKey = "yilin-press-entered";
   const forceIntro = /[?&]intro=1(?:&|$)/.test(location.search);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let alreadyEntered = false;
   try { alreadyEntered = localStorage.getItem(storageKey) === "1"; } catch {}
+
+  function attachDismiss(overlay) {
+    let dismissed = false;
+    function dismissCover() {
+      if (dismissed) return;
+      dismissed = true;
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("wheel", onWheel, { passive: true });
+      try { localStorage.setItem(storageKey, "1"); } catch {}
+      overlay.classList.add("is-lifting");
+      overlay.addEventListener("transitionend", () => overlay.remove(), { once: true });
+      setTimeout(() => overlay.remove(), 650);
+    }
+    function onKeyDown(event) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (["Shift", "Control", "Alt", "Meta", "CapsLock"].includes(event.key)) return;
+      event.preventDefault();
+      dismissCover();
+    }
+    function onWheel(event) {
+      if (Math.abs(event.deltaY) > 12) dismissCover();
+    }
+    overlay.addEventListener("pointerdown", () => dismissCover(), { once: true });
+    window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("wheel", onWheel, { passive: true });
+    return () => dismissed;
+  }
+
+  function openPortfolioCover() {
+    if (document.querySelector("[data-press-preloader]")) return;
+    delete document.documentElement.dataset.pressSkip;
+    const overlay = document.createElement("div");
+    overlay.className = "press-preloader is-ready is-lifting";
+    overlay.setAttribute("data-press-preloader", "");
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Portfolio cover");
+    overlay.innerHTML = coverMarkup;
+    const barEl = overlay.querySelector("[data-preloader-bar]");
+    const statusEl = overlay.querySelector("[data-preloader-status]");
+    if (barEl) barEl.style.transform = "scaleX(1)";
+    if (statusEl) statusEl.textContent = "CLICK OR PRESS ANY KEY →";
+    document.body.append(overlay);
+    requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.remove("is-lifting")));
+    attachDismiss(overlay);
+  }
+
+  const railName = document.querySelector(".front-rail__name");
+  if (railName) {
+    railName.setAttribute("role", "button");
+    railName.setAttribute("tabindex", "0");
+    railName.setAttribute("aria-label", "Open portfolio cover page");
+    railName.title = "点击返回封面介绍页";
+    railName.addEventListener("click", openPortfolioCover);
+    railName.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openPortfolioCover();
+      }
+    });
+  }
+
   if (!forceIntro && (alreadyEntered || location.hash.length > 1 || reduced)) {
-    overlay.remove();
+    initialOverlay.remove();
     return;
   }
 
-  const counterEl = overlay.querySelector("[data-preloader-count]");
-  const statusEl = overlay.querySelector("[data-preloader-status]");
-  const barEl = overlay.querySelector("[data-preloader-bar]");
+  const counterEl = initialOverlay.querySelector("[data-preloader-count]");
+  const statusEl = initialOverlay.querySelector("[data-preloader-status]");
+  const barEl = initialOverlay.querySelector("[data-preloader-bar]");
   const start = performance.now();
   const minDuration = 720;
   const maxDuration = 1600;
   let ready = false;
   let armed = false;
-  let dismissed = false;
+  const isDismissed = attachDismiss(initialOverlay);
 
   const waitHero = () => {
     const img = document.querySelector(".front-main__hero img");
@@ -1699,34 +1808,8 @@ function setupPressPreloader() {
     ready = true;
   });
 
-  function dismissCover() {
-    if (dismissed) return;
-    dismissed = true;
-    window.removeEventListener("keydown", onKeyDown, true);
-    window.removeEventListener("wheel", onWheel, { passive: true });
-    try { localStorage.setItem(storageKey, "1"); } catch {}
-    overlay.classList.add("is-lifting");
-    overlay.addEventListener("transitionend", () => overlay.remove(), { once: true });
-    setTimeout(() => overlay.remove(), 650);
-  }
-
-  function onKeyDown(event) {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (["Shift", "Control", "Alt", "Meta", "CapsLock"].includes(event.key)) return;
-    event.preventDefault();
-    dismissCover();
-  }
-
-  function onWheel(event) {
-    if (Math.abs(event.deltaY) > 12) dismissCover();
-  }
-
-  overlay.addEventListener("pointerdown", () => dismissCover(), { once: true });
-  window.addEventListener("keydown", onKeyDown, true);
-  window.addEventListener("wheel", onWheel, { passive: true });
-
   function tick(now) {
-    if (dismissed || armed) return;
+    if (isDismissed() || armed) return;
     const elapsed = now - start;
     const timeRatio = Math.min(1, elapsed / minDuration);
     const current = ready
@@ -1738,7 +1821,7 @@ function setupPressPreloader() {
       armed = true;
       if (barEl) barEl.style.transform = "scaleX(1)";
       if (statusEl) statusEl.textContent = "CLICK OR PRESS ANY KEY →";
-      overlay.classList.add("is-ready");
+      initialOverlay.classList.add("is-ready");
       return;
     }
     requestAnimationFrame(tick);
