@@ -1091,18 +1091,18 @@ function renderWorks() {
     wipeAnim.finished.finally(() => wipe.remove());
     activeRevealAnimations.push(wipeAnim);
 
-    const hero = cover?.querySelector(".front-main__hero");
+    const heroImg = cover?.querySelector(".front-main__hero img");
     const heading = cover?.querySelector(".front-main__overview h1");
     const lead = cover?.querySelector(".front-main__overview-grid");
 
-    if (hero) {
+    if (heroImg) {
       activeRevealAnimations.push(
-        hero.animate(
+        heroImg.animate(
           [
-            { opacity: 0.42 },
+            { opacity: 0.35 },
             { opacity: 1 }
           ],
-          { duration: 220, easing: "ease-out" }
+          { duration: 240, easing: "ease-out" }
         )
       );
     }
